@@ -1,0 +1,191 @@
+import React, { useState, useMemo } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { Search, Filter, LayoutDashboard, Users, BookOpen, ChevronRight } from 'lucide-react';
+
+const DashboardNumerasi = () => {
+  // Data dummy berdasarkan struktur file yang diupload
+  const [data] = useState([
+    { id: 1, name: "RIZKI Akpawi", class: "7A", mean: 7.6, median: 5, status: "Tuntas" },
+    { id: 2, name: "Yuli Milannisa Putri", class: "9A", mean: 8.2, median: 8, status: "Tuntas" },
+    { id: 3, name: "Muhammad Iqbal F", class: "8C", mean: 7.0, median: 7, status: "Tuntas" },
+    { id: 4, name: "Dede Cahya", class: "8C", mean: 6.5, median: 6, status: "Perlu Bimbingan" },
+    { id: 5, name: "Siti Sarah", class: "7A", mean: 7.8, median: 8, status: "Tuntas" },
+  ]);
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedClass, setSelectedClass] = useState('Semua');
+
+  // Logika Filter
+  const filteredData = useMemo(() => {
+    return data.filter(item => {
+      const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesClass = selectedClass === 'Semua' || item.class === selectedClass;
+      return matchesSearch && matchesClass;
+    });
+  }, [searchTerm, selectedClass, data]);
+
+  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+
+  return (
+    <div className="flex h-screen bg-slate-50 font-sans">
+      {/* Sidebar Navigasi */}
+      <nav className="w-64 bg-indigo-700 text-white p-6 hidden md:block">
+        <div className="flex items-center gap-3 mb-10">
+          <div className="bg-white p-2 rounded-lg">
+            <BookOpen className="text-indigo-700 w-6 h-6" />
+          </div>
+          <h1 className="font-bold text-xl tracking-tight">EduStats</h1>
+        </div>
+        
+        <ul className="space-y-4">
+          <li className="flex items-center gap-3 bg-indigo-800 p-3 rounded-xl cursor-pointer">
+            <LayoutDashboard size={20} />
+            <span className="font-medium">Dashboard</span>
+          </li>
+          <li className="flex items-center gap-3 p-3 hover:bg-indigo-600 rounded-xl transition cursor-pointer">
+            <Users size={20} />
+            <span className="font-medium">Daftar Siswa</span>
+          </li>
+        </ul>
+      </nav>
+
+      {/* Konten Utama */}
+      <main className="flex-1 overflow-y-auto p-8">
+        <header className="flex justify-between items-center mb-8">
+          <div>
+            <h2 className="text-3xl font-extrabold text-slate-800">Hasil Numerasi Siswa</h2>
+            <p className="text-slate-500">Update terakhir: 22 April 2026</p>
+          </div>
+          <div className="flex items-center gap-4 bg-white p-2 rounded-2xl shadow-sm border border-slate-100">
+             <div className="flex items-center px-3 py-1 bg-indigo-50 rounded-lg text-indigo-700 font-semibold text-sm">
+               SMPN 2 Ganeas
+             </div>
+          </div>
+        </header>
+
+        {/* Filter Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="relative group">
+            <Search className="absolute left-3 top-3 text-slate-400 group-focus-within:text-indigo-500 transition" size={20} />
+            <input 
+              type="text" 
+              placeholder="Cari Nama Siswa..." 
+              className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm transition"
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div className="relative">
+            <Filter className="absolute left-3 top-3 text-slate-400" size={20} />
+            <select 
+              className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm appearance-none cursor-pointer"
+              onChange={(e) => setSelectedClass(e.target.value)}
+            >
+              <option value="Semua">Semua Kelas</option>
+              <option value="7A">Kelas 7A</option>
+              <option value="8C">Kelas 8C</option>
+              <option value="9A">Kelas 9A</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Statistik Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-6 rounded-3xl text-white shadow-lg shadow-blue-200">
+            <p className="opacity-80 mb-1">Total Peserta</p>
+            <h3 className="text-4xl font-bold">{filteredData.length} Siswa</h3>
+          </div>
+          <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-6 rounded-3xl text-white shadow-lg shadow-emerald-200">
+            <p className="opacity-80 mb-1">Rata-rata Kelas</p>
+            <h3 className="text-4xl font-bold">7.42</h3>
+          </div>
+          <div className="bg-gradient-to-br from-amber-500 to-amber-600 p-6 rounded-3xl text-white shadow-lg shadow-amber-200">
+            <p className="opacity-80 mb-1">Partisipasi</p>
+            <h3 className="text-4xl font-bold">100%</h3>
+          </div>
+        </div>
+
+        {/* Visualisasi Data */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+            <h4 className="font-bold text-slate-800 mb-6">Distribusi Nilai Rata-rata (Mean)</h4>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={filteredData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" hide />
+                  <YAxis />
+                  <Tooltip 
+                    contentStyle={{ borderRadius: '15px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                  />
+                  <Bar dataKey="mean" fill="#6366f1" radius={[10, 10, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+            <h4 className="font-bold text-slate-800 mb-6">Proporsi Status Siswa</h4>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={[{name: 'Tuntas', value: 4}, {name: 'Bimbingan', value: 1}]}
+                    innerRadius={60}
+                    outerRadius={80}
+                    paddingAngle={5}
+                    dataKey="value"
+                  >
+                    {data.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend verticalAlign="bottom" />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        {/* Table Data Siswa */}
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+          <div className="p-6 border-b border-slate-50 flex justify-between items-center">
+            <h4 className="font-bold text-slate-800">Detail Hasil Siswa</h4>
+          </div>
+          <table className="w-full text-left">
+            <thead className="bg-slate-50 text-slate-500 text-sm uppercase">
+              <tr>
+                <th className="p-4 pl-8">Nama Siswa</th>
+                <th className="p-4 text-center">Kelas</th>
+                <th className="p-4 text-center">Mean</th>
+                <th className="p-4 text-center">Median</th>
+                <th className="p-4 text-right pr-8">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50 text-slate-700">
+              {filteredData.map((siswa) => (
+                <tr key={siswa.id} className="hover:bg-slate-50/50 transition">
+                  <td className="p-4 pl-8 font-medium">{siswa.name}</td>
+                  <td className="p-4 text-center">
+                    <span className="px-3 py-1 bg-slate-100 rounded-full text-xs font-semibold">{siswa.class}</span>
+                  </td>
+                  <td className="p-4 text-center font-bold text-indigo-600">{siswa.mean}</td>
+                  <td className="p-4 text-center">{siswa.median}</td>
+                  <td className="p-4 text-right pr-8">
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                      siswa.status === 'Tuntas' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                    }`}>
+                      {siswa.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default DashboardNumerasi;
